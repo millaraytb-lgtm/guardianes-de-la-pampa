@@ -1,0 +1,42 @@
+{
+ "terreno": {
+  "x": 0.0,
+  "y": 470.0,
+  "escala": 0.5
+ },
+ "via": {
+  "x": 0.0,
+  "y": 584.0,
+  "escala": 0.33333
+ },
+ "foso": {
+  "x": 3125.0,
+  "y": 580.0,
+  "escala": 0.33333
+ },
+ "casa_maquinas_frente": {
+  "x": 4666.0,
+  "y": 146.0,
+  "escala": 0.33333
+ },
+ "tornamesa_patio": {
+  "x": 4352.0,
+  "y": 495.0,
+  "escala": 0.5
+ },
+ "estanque_baquedano": {
+  "x": 1273.05,
+  "y": 130.15,
+  "escala": 0.30667
+ },
+ "desvio_3511": {
+  "x": 1534.0,
+  "y": 517.0,
+  "escala": 0.5
+ },
+ "locomotora_3511_ilustrada": {
+  "x": 1962.5,
+  "y": 206.88,
+  "escala": 0.4858
+ }
+}
