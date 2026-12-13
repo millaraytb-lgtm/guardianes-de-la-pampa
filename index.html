@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Guardianes de la Pampa</title>
+  <meta name="description" content="Videojuego educativo sobre el patrimonio de la comuna de Sierra Gorda, Región de Antofagasta, Chile.">
+  <meta name="theme-color" content="#8B4513">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Guardianes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/img/iconos/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/iconos/icono-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="juego" aria-label="Guardianes de la Pampa"></div>
+  <div id="girar" hidden>
+    <div class="girar-caja">
+      <div class="girar-icono" aria-hidden="true">📱↻</div>
+      <p>Gira tu dispositivo para jugar la aventura</p>
+    </div>
+  </div>
+  <div id="actualizar" hidden>
+    <span>¡Hay una nueva versión del juego!</span>
+    <button type="button" id="btn-actualizar">Actualizar</button>
+  </div>
+  <noscript>Para jugar Guardianes de la Pampa necesitas activar JavaScript.</noscript>
+  <script src="lib/phaser.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
