@@ -1,5 +1,5 @@
 // Archivo generado automáticamente por herramientas/generar-precache.mjs — no editar a mano.
-self.VERSION_CACHE = '0434a0fe6c';
+self.VERSION_CACHE = '57eac9ed29';
 self.PRECACHE = [
  "./",
  "./assets/audio/musica/baquedano.mp3",

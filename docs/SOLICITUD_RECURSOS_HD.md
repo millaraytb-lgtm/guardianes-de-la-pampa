@@ -70,8 +70,8 @@ Recomendaciones: pies siempre en la misma línea base, cuadros alineados en una 
 - Teo: `teo_interactuar` trae un atril dibujado. En el juego se reemplazó provisoriamente por la lupa de «curiosidad».
 - Teo: las hojas `aterrizar` y `caer` venían cruzadas. Se reordenaron: caer tiene 1 cuadro en el aire; aterrizar tiene impacto y recuperación.
 - Insignias:
-  - Ferrocarril y Minera ocupan ~340×385 px dentro del lienzo de 512.
-  - El Libro ocupa ~120 px. Sigue igual de pequeño que antes.
+  - (Resuelto el 14-12) Ferrocarril y Minera se re-exportaron llenando el lienzo: ~446×506 px.
+  - (Resuelto el 14-12) El Libro se re-exportó llenando el lienzo: 245×256 px.
   - Conviene re-exportarlas con el dibujo llenando el lienzo.
 - Pendientes: locomotora 3511 corregida (2-8-2), obstáculos y objetos, objetos históricos, ilustraciones de fichas, interfaz, lugares del mapa y fotografías.
 
@@ -91,11 +91,11 @@ Recomendaciones: pies siempre en la misma línea base, cuadros alineados en una 
 
 **Observaciones**
 - Fotos posiblemente ampliadas:
-  - `plaza_sierra_gorda_1.jpg` no tiene más detalle que la versión de 400 px; parece ampliada.
-  - `estanque_agua.jpg` tiene el detalle de una imagen de ~600 px.
+  - (Resuelto el 14-12) `plaza_sierra_gorda_1.jpg` se reemplazó por la foto original de 938×600 px, sin ampliar. En la ficha (caja de 450×320) se muestra a 450×288 px lógicos y nunca con más píxeles de pantalla que los del archivo (`sinAmpliar`): en pantallas de densidad 2,5 o más se muestra algo más pequeña en vez de pixelarse.
+  - (14-12) `estanque_agua.jpg` se reemplazó por la versión de 1014×1350 px, sin ampliar. Su detalle real equivale a ~500 px de ancho, suficiente para la ficha (se muestra a 240×320 px lógicos). Si aparece el archivo original de cámara, conviene usarlo.
   - Si se ampliaron con IA, los detalles inventados podrían no corresponder al lugar real. Conviene conseguir los archivos originales de cámara.
-- La ilustración del estanque reproduce el letrero y el logotipo de FERRONOR. Por la regla de logotipos, confirmar si se cuenta con autorización.
-- `bloque_chico` tiene pasto verde encima, poco habitual en la pampa de Atacama (opcional).
+- (Resuelto el 14-12) La ilustración del estanque se reemplazó por una versión sin el logotipo de FERRONOR.
+- (Resuelto el 14-12) `bloque_chico` se reemplazó por una versión sin pasto, de tierra y rocas.
 - Siguen pendientes: la locomotora 3511 corregida (2-8-2) y re-exportar las insignias Ferrocarril, Minera y Libro llenando el lienzo.
 
 ## Jugabilidad: saltos y obstáculos (v0.4.2)
@@ -113,3 +113,14 @@ Recomendaciones: pies siempre en la misma línea base, cuadros alineados en una 
   - Un «bot» recorre el nivel como un niño: avanza a la derecha y salta frente a cada obstáculo.
   - Después verifica que las 22 estrellas se alcanzan con un salto desde la superficie que tienen debajo.
   - Se corre con Mila y Teo, en ambas dificultades, en computador (1280×720) y en un móvil simulado (844×390, táctil).
+
+## Locomotora N.º 3511 (v0.4.5, 14-12-2026)
+- Se integró la ilustración corregida de la autora, sin redibujarla, con `herramientas/integrar_locomotora_3511.py`.
+  - La ilustración mide 2006×733 px.
+  - Todas las ruedas apoyan en la misma línea, sobre el riel del desvío (y = 562), centradas en x = 2450.
+  - Ahora tiene 1 rueda delantera y 4 motrices por lado. Coincide con la ficha («ocho grandes ruedas») y con la respuesta «Ocho ruedas».
+- Se regeneraron desde ella los recortes de las preguntas: chimenea, farol, ruedas, cabina y quitapiedras.
+- Diferencias que aún quedan respecto de la Baldwin 2-8-2 «Mikado» real (opcional):
+  - Falta la rueda portadora pequeña bajo la cabina. El dibujo corresponde a un 2-8-0.
+  - El ténder muestra 1 rueda; el real tiene 2 bogies con 4 ruedas visibles por lado.
+- La versión anterior (4-6-0) quedó respaldada fuera del juego.

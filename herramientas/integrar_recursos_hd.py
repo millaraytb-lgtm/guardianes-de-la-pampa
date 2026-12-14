@@ -23,14 +23,14 @@ def recortar(a, pad=4):
 PNG = [
  ('ecfdae3a', 'objetos/plataforma_movil', 820), ('64880b84', 'objetos/rueda', 295), ('66bd00f2', 'objetos/cofre', 350),
  ('89451715', 'objetos/cruce_ferroviario', 900), ('0f4ff094', 'objetos/rocas_grandes', 870), ('ba899bac', 'objetos/rocas_chicas', 600),
- ('fc118a77', 'objetos/durmientes', 900), ('acd6d22b', 'objetos/bloque_chico', 330), ('31d0eb1f', 'objetos/bloque_tierra', 500),
+ ('fc118a77', 'objetos/durmientes', 900), ('ab0fd333', 'objetos/bloque_chico', 330), ('31d0eb1f', 'objetos/bloque_tierra', 500),
  ('de121859', 'objetos/barril', 276), ('e4eb2f0f', 'objetos/caja', 330),
  ('6339bb51', 'objetos/estanque_llave', 900), ('245afeaf', 'objetos/engranajes', 900), ('66ccb730', 'objetos/farol', 900),
  ('bd4b7c27', 'objetos/aceitera', 900), ('4bb52b70', 'objetos/pala', 900),
  ('be4df07e', 'ui/logo', 1800), ('9add8bb5', 'ui/burbuja', 190), ('6116bb69', 'ui/estrella', 200),
  ('4a2290b1', 'escenarios/teatro_chacabuco', ('w', 720)), ('460c845e', 'escenarios/mausoleo_caracoles', ('w', 720)),
  ('9443eb35', 'escenarios/estacion_sierra_gorda', ('w', 720)),
- ('aced3c75', 'escenarios/estanque_agua', 900), ('a90c8764', 'escenarios/casa_de_maquinas', 1400),
+ ('73edead8', 'escenarios/estanque_agua', 900), ('a90c8764', 'escenarios/casa_de_maquinas', 1400),
 ]
 JPG = [('c38b6cc0', 'fotos/mausoleo_caracoles'), ('1621cd50', 'fotos/plaza_sierra_gorda_1'),
        ('1f26a9bc', 'fotos/plaza_sierra_gorda_2'), ('fb86d452', 'fotos/estanque_agua')]
