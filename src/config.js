@@ -21,7 +21,7 @@ export const FIJO_X = (ANCHO / 2) * (RES - 1);
 export const FIJO_Y = (ALTO / 2) * (RES - 1);
 // Las texturas generadas por código se crean a 4x y se muestran a 1/4
 export const HD = 4;
-export const VERSION = '0.4.1-mundo1';
+export const VERSION = '0.4.2-mundo1';
 
 export const COLOR = {
   tierraPampa: 0x8B4513, arenaDesierto: 0xF4A742, caliche: 0xFCE9C9, ferrocarril: 0xC73B2E,

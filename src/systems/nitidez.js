@@ -1,10 +1,14 @@
 // Nitidez en pantallas de alta densidad.
 // 1) Cada cámara se amplía según RES, así el mundo lógico 1280×720 se dibuja con todos los píxeles reales.
 // 2) Los textos se rasterizan a la misma resolución.
-// 3) Las texturas generadas por código (marcadas en TEXTURAS_HD) se crean a 3x y se muestran a 1/3.
+// 3) Las texturas en alta resolución se registran en TEXTURAS_HD con su factor (clave → factor):
+//    las generadas por código se crean a HD (4x); las ilustraciones HD de la autora llevan el factor
+//    entre su tamaño real y el tamaño lógico con que el juego las diseñó. Así todo el código que usa
+//    setScale con valores lógicos sigue funcionando y la imagen se ve con todos sus píxeles.
 import { ANCHO, ALTO, RES, HD } from '../config.js';
 
-export const TEXTURAS_HD = new Set();
+export const TEXTURAS_HD = new Map();
+export const factorHD = (key) => TEXTURAS_HD.get(key) || 1;
 
 export function ajustarCamara(scene) {
   const cam = scene.cameras.main;
@@ -24,7 +28,7 @@ export function instalarAltaResolucion() {
     const orig = F[tipo];
     F[tipo] = function (x, y, key, frame) {
       const o = orig.call(this, x, y, key, frame);
-      if (TEXTURAS_HD.has(key)) marcarHD(o);
+      if (TEXTURAS_HD.has(key)) marcarHD(o, TEXTURAS_HD.get(key));
       return o;
     };
   }
@@ -56,9 +60,9 @@ export function ajustar(o, lado, limitar = true) {
 
 export function tamLogico(o) { const k = o._hd || 1; return { w: o.frame.realWidth / k, h: o.frame.realHeight / k }; }
 
-function marcarHD(o) {
-  o._hd = HD;
+export function marcarHD(o, f = HD) {
+  o._hd = f;
   const setScale = o.setScale;
-  o.setScale = function (x, y) { return setScale.call(this, x / HD, (y ?? x) / HD); };
+  o.setScale = function (x, y) { return setScale.call(this, x / f, (y ?? x) / f); };
   o.setScale(1);
 }

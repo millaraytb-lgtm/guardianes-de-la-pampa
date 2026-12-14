@@ -34,7 +34,7 @@ export function generarTexturas(scene) {
   const hacer = (key, w, h, fn) => {
     if (scene.textures.exists(key)) return;
     g.clear(); g.save(); g.scaleCanvas(HD, HD); fn(g); g.restore();
-    g.generateTexture(key, w * HD, h * HD); TEXTURAS_HD.add(key);
+    g.generateTexture(key, w * HD, h * HD); TEXTURAS_HD.set(key, HD);
   };
 
   hacer('panel', 96, 96, (g) => {

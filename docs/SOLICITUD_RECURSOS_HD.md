@@ -74,3 +74,42 @@ Recomendaciones: pies siempre en la misma línea base, cuadros alineados en una 
   - El Libro ocupa ~120 px. Sigue igual de pequeño que antes.
   - Conviene re-exportarlas con el dibujo llenando el lienzo.
 - Pendientes: locomotora 3511 corregida (2-8-2), obstáculos y objetos, objetos históricos, ilustraciones de fichas, interfaz, lugares del mapa y fotografías.
+
+## Estado de la entrega (v0.4.2, 14-12-2026)
+
+**Integrado**
+- Obstáculos HD: plataforma móvil, caja, barril, bloques, rocas, durmientes, cruce ferroviario, cofre y rueda.
+- Objetos históricos HD: pala, aceitera, farol, engranajes y estanque.
+- Ilustraciones de fichas: Casa de Máquinas y estanque.
+- Lugares del mapa: teatro, estación y mausoleo.
+- Interfaz: logo, estrella y burbuja.
+- Fotografías: mausoleo, plazas y estanque.
+
+**Cómo se usan:** cada archivo se recorta a su contenido y se limita al tamaño pedido, sin ampliar nunca. En el juego se muestran del mismo tamaño lógico de antes, pero con todos sus píxeles. Para eso cada textura se registra en `TEXTURAS_HD` con su factor (ver `LADO_LOGICO` en `CargaScene.js`).
+
+**Herramienta:** `herramientas/integrar_recursos_hd.py`.
+
+**Observaciones**
+- Fotos posiblemente ampliadas:
+  - `plaza_sierra_gorda_1.jpg` no tiene más detalle que la versión de 400 px; parece ampliada.
+  - `estanque_agua.jpg` tiene el detalle de una imagen de ~600 px.
+  - Si se ampliaron con IA, los detalles inventados podrían no corresponder al lugar real. Conviene conseguir los archivos originales de cámara.
+- La ilustración del estanque reproduce el letrero y el logotipo de FERRONOR. Por la regla de logotipos, confirmar si se cuenta con autorización.
+- `bloque_chico` tiene pasto verde encima, poco habitual en la pampa de Atacama (opcional).
+- Siguen pendientes: la locomotora 3511 corregida (2-8-2) y re-exportar las insignias Ferrocarril, Minera y Libro llenando el lienzo.
+
+## Jugabilidad: saltos y obstáculos (v0.4.2)
+- Causa del problema frente a la locomotora: los dos bloques estaban uno exactamente encima del otro.
+  - Formaban una columna de ~194 px, sin escalón intermedio.
+  - El salto alcanzaba 178 px (Gran explorador) y 203 px (Pequeño explorador).
+  - Lo mismo ocurría en la Casa de Máquinas (~176 px), con las cajas (~160 px) y con el barril con caja del taller.
+- Corrección:
+  - Todos los apilamientos son ahora escaleras: un obstáculo bajo y, al lado, otro con uno encima. Ningún escalón supera ~100 px.
+  - El salto sube a ~193 px (Gran explorador) y ~213 px (Pequeño explorador).
+  - Se agregó una «ayuda de borde»: si los pies quedan hasta 30 px bajo el borde de un obstáculo, el personaje se sube con suavidad en vez de rebotar.
+  - Los objetos apilados se apoyan exactamente sobre la cara superior de su cuerpo de colisión, calculada desde la imagen real. Así no hay huecos ni solapes.
+  - Las estrellas, la pala, el farol y dos fotografías se movieron a las nuevas cimas.
+- Prueba automática: `test/t13_saltos.py`.
+  - Un «bot» recorre el nivel como un niño: avanza a la derecha y salta frente a cada obstáculo.
+  - Después verifica que las 22 estrellas se alcanzan con un salto desde la superficie que tienen debajo.
+  - Se corre con Mila y Teo, en ambas dificultades, en computador (1280×720) y en un móvil simulado (844×390, táctil).

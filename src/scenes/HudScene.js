@@ -110,6 +110,14 @@ export class HudScene extends Phaser.Scene {
     mk(270, ALTO - 110, 'flechaTactil', 'der', true);
     mk(ANCHO - 120, ALTO - 120, 'saltoTactil', 'saltar', false, 150);
     this.botonMano = mk(ANCHO - 290, ALTO - 95, 'mano', 'interactuar', false, 120);
+    // Registrar el toque de salto en el mismo instante en que ocurre (no sólo al revisar cada cuadro)
+    this.pulsoSaltar = false;
+    if (vis) this.input.on('pointerdown', (ptr) => {
+      if (this.abierto) return;
+      const w = this.cameras.main.getWorldPoint(ptr.x, ptr.y);
+      const z = this.zonas.find((q) => q.clave === 'saltar');
+      if (z && Phaser.Math.Distance.Between(w.x, w.y, z.x, z.y) < z.r) this.pulsoSaltar = true;
+    });
     if (!vis) {
       // En computador: recordatorio de teclas
       const t = texto(this, 20, ALTO - 24, '← → caminar · Espacio saltar · E descubrir · Esc pausa', 20, { ox: 0, color: '#FFF8EF', borde: '#3a2414', grosor: 5, sinEscala: true });
@@ -123,7 +131,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   update() {
-    // Multitáctil robusto: revisa todos los punteros activos cada cuadro
+    // Multitáctil robusto: revisa todos los punteros activos cada cuadro (el salto además se registra al tocar, ver crear)
     const t = { izq: false, der: false, saltar: false, interactuar: false };
     if (this.esTactil && !this.abierto) {
       for (const p of this.input.manager.pointers) {

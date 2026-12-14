@@ -6,7 +6,7 @@ import { mostrarFicha, mostrarMensaje, mostrarPregunta, mostrarOrden, mostrarTor
 import { FICHAS, FOTOS } from '../data/fichas.js';
 import { texto } from '../systems/ui.js';
 import { crearFondoLejano, crearPlano, sombraContacto, colocarCompuesto } from '../systems/escenario.js';
-import { TEXTURAS_HD, sinAmpliar } from '../systems/nitidez.js';
+import { TEXTURAS_HD, factorHD, marcarHD, sinAmpliar } from '../systems/nitidez.js';
 import { cargarAtlas, crearAnimaciones, claveAtlas, cuadroInicial, reposoAnimado, ORIGEN_PIES, ESCALA } from '../systems/personajes.js';
 
 const SUELO = 600;          // altura de la superficie del suelo
@@ -16,9 +16,9 @@ const CHECKPOINTS = [150, 2550, 4060, 6650];
 
 // Estrellas (recompensa por explorar)
 const ESTRELLAS = [
-  [560, 520], [640, 490], [720, 520], [880, 440], [1060, 360], [1300, 520], [1700, 420], [1800, 360],
-  [2010, 420], [2110, 380], [2700, 330], [2860, 440], [3300, 420], [3480, 400], [3660, 420],
-  [4250, 330], [4600, 520], [4900, 500], [5960, 400], [6080, 520], [6550, 330], [7000, 520],
+  [560, 520], [640, 490], [720, 520], [880, 440], [1094, 360], [1300, 520], [1700, 420], [1884, 360],
+  [2010, 420], [2110, 380], [2752, 330], [2860, 440], [3300, 420], [3480, 400], [3660, 420],
+  [4292, 350], [4600, 520], [4900, 500], [5960, 420], [6080, 520], [6576, 350], [7000, 520],
 ];
 
 export class Mundo1Baquedano extends Phaser.Scene {
@@ -79,8 +79,11 @@ export class Mundo1Baquedano extends Phaser.Scene {
   }
 
   colocar(key, x, escala, opts = {}) {
-    const img = this.add.image(x, opts.y ?? SUELO + (opts.hundir || 0), key).setOrigin(0.5, 1).setScale(escala).setDepth(opts.prof ?? -10);
-    if (opts.sombra !== false && opts.y === undefined) sombraContacto(this, x, SUELO, img.displayWidth * 0.92, img.depth);
+    // opts.sobre: otro obstáculo sólido; el nuevo se apoya exactamente sobre su cara superior
+    const yBase = opts.sobre ? opts.sobre.cuerpo.getTopCenter().y + (opts.hundir || 0) : (opts.y ?? SUELO + (opts.hundir || 0));
+    const img = this.add.image(x, yBase, key).setOrigin(0.5, 1).setScale(escala).setDepth(opts.prof ?? -10);
+    if (opts.sobre) img.setDepth(opts.sobre.depth + 0.1);
+    if (opts.sombra !== false && opts.y === undefined && !opts.sobre) sombraContacto(this, x, SUELO, img.displayWidth * 0.92, img.depth);
     if (opts.solido) {
       const w = img.displayWidth * (opts.anchoCuerpo || 0.9), h = img.displayHeight * (opts.altoCuerpo || 0.92);
       const r = this.add.rectangle(x, img.y - h / 2, w, h, 0, 0);
@@ -88,6 +91,12 @@ export class Mundo1Baquedano extends Phaser.Scene {
       img.cuerpo = r;
     }
     return img;
+  }
+
+  /** Obstáculo con otro encima (el de abajo apoyado en el suelo). */
+  escalera(x, kBajo, eBajo, kAlto, eAlto, opts = {}) {
+    const bajo = this.colocar(kBajo, x, eBajo, { solido: true, ...opts });
+    return this.colocar(kAlto, x, eAlto, { solido: true, sobre: bajo, altoCuerpo: opts.altoCuerpo });
   }
 
   crearEscenario() {
@@ -99,22 +108,24 @@ export class Mundo1Baquedano extends Phaser.Scene {
     this.colocar('rocas_chicas', 260, 0.6, { prof: -13, hundir: 8 });
 
     // Cajas para saltar
+    // Distribución en escalones: cada escalón mide como máximo ~100 px y el salto alcanza ~190-210 px,
+    // así siempre se puede subir primero al obstáculo bajo y luego al alto.
     this.colocar('caja', 880, 0.5, { solido: true });
-    this.colocar('caja', 1060, 0.5, { solido: true });
-    this.colocar('caja', 1060, 0.5, { solido: true, y: SUELO - 80 });
+    this.colocar('caja', 1000, 0.5, { solido: true });
+    this.escalera(1094, 'caja', 0.5, 'caja', 0.5);
 
     // Estanque elevado de agua (en el exterior, junto a la vía)
     // Estanque elevado de agua (acero remachado sobre estructura metálica y bases de concreto), al fondo del patio
     colocarCompuesto(this, 'estanque_baquedano', -31);
     this.colocar('barril', 1690, 0.5, { solido: true });
-    this.colocar('caja', 1800, 0.5, { solido: true });
-    this.colocar('caja', 1800, 0.5, { solido: true, y: SUELO - 80 });
+    this.colocar('caja', 1790, 0.5, { solido: true });
+    this.escalera(1884, 'caja', 0.5, 'caja', 0.5);
     this.colocar('rocas_grandes', 1880, 0.5, { prof: -13, hundir: 10 });
 
     // Bloques de terreno
     this.colocar('bloque_tierra', 2010, 0.55, { solido: true, hundir: 8, altoCuerpo: 0.85 });
-    this.colocar('bloque_chico', 2700, 0.62, { solido: true, hundir: 4, altoCuerpo: 0.9 });
-    this.colocar('bloque_chico', 2700, 0.62, { solido: true, y: SUELO - 100, altoCuerpo: 0.9 });
+    this.colocar('bloque_chico', 2650, 0.62, { solido: true, hundir: 4, altoCuerpo: 0.9 });
+    this.escalera(2752, 'bloque_chico', 0.62, 'bloque_chico', 0.62, { hundir: 4, altoCuerpo: 0.9 });
 
     // Locomotora 3511 sobre sus rieles
     // Locomotora 3511 (ilustración aprobada, en su resolución original) con las ruedas apoyadas en el riel del desvío
@@ -125,10 +136,9 @@ export class Mundo1Baquedano extends Phaser.Scene {
     // Casa de Máquinas semicircular y tornamesa empotrada, con sus vías radiales (misma perspectiva que el suelo)
     colocarCompuesto(this, 'casa_maquinas_frente', -32);
     colocarCompuesto(this, 'tornamesa_patio', -30);
-    this.colocar('bloque_chico', 4250, 0.55, { solido: true, hundir: 4 });
-    this.colocar('bloque_chico', 4250, 0.55, { solido: true, y: SUELO - 92 });
-    this.colocar('durmientes', 5960, 0.55, { solido: true, hundir: 2 });
-    this.colocar('durmientes', 5960, 0.55, { solido: true, y: SUELO - 52 });
+    this.colocar('bloque_chico', 4200, 0.55, { solido: true, hundir: 4 });
+    this.escalera(4292, 'bloque_chico', 0.55, 'bloque_chico', 0.55, { hundir: 4 });
+    this.escalera(5960, 'durmientes', 0.55, 'durmientes', 0.55, { hundir: 2 });
     this.colocar('durmientes', 5880, 0.55, { solido: true, hundir: 2 });
 
     // Taller con engranajes giratorios (oficios ferroviarios)
@@ -137,8 +147,8 @@ export class Mundo1Baquedano extends Phaser.Scene {
     this.engC = this.add.image(6366, SUELO - 66, 'engranajeC').setDepth(-12);
     this.add.rectangle(6320, SUELO - 40, 18, 80, 0x5e3417).setDepth(-13);
     this.colocar('rueda', 6440, 0.5, { prof: -12 });
-    this.colocar('barril', 6550, 0.5, { solido: true });
-    this.colocar('caja', 6550, 0.5, { solido: true, y: SUELO - 90 });
+    this.colocar('caja', 6480, 0.5, { solido: true });
+    this.escalera(6576, 'barril', 0.5, 'caja', 0.5);
 
     // Pizarra del desafío final y meta
     this.colocar('pizarra', 6900, 0.9, { prof: -12 });
@@ -213,7 +223,7 @@ export class Mundo1Baquedano extends Phaser.Scene {
     this.cameras.main.startFollow(p, true, 0.08, 0.08, -120, 0);
     this.cameras.main.setDeadzone(120, 200);
     this.estado = { enSuelo: false, tiempoAire: 0, coyote: 0, buffer: 0, quieto: 0, mov: 0, pasoFrame: -1, vyPrev: 0 };
-    this.velSalto = this.facil ? -780 : -730;
+    this.velSalto = this.facil ? -800 : -760;   // alcanza ~213 / ~193 px: cada escalón del nivel mide ≤ 100 px
   }
 
   crearControles() {
@@ -226,7 +236,7 @@ export class Mundo1Baquedano extends Phaser.Scene {
     kb.on('keydown', (ev) => {
       if (this.pausado) return;
       const k = ev.code;
-      if (k === 'ArrowUp' || k === 'KeyW' || ev.keyCode === this.teclaSaltar.keyCode) this.estado.buffer = 140;
+      if (k === 'ArrowUp' || k === 'KeyW' || ev.keyCode === this.teclaSaltar.keyCode) this.estado.buffer = 160;
       if (ev.keyCode === this.teclaInteractuar.keyCode || ev.keyCode === this.teclas.E.keyCode) this.interactuar();
     });
   }
@@ -236,8 +246,8 @@ export class Mundo1Baquedano extends Phaser.Scene {
     this.grupoEstrellas = this.physics.add.group({ allowGravity: false, immovable: true });
     ESTRELLAS.forEach(([x, y], i) => {
       if (this.prog.estrellas.includes(i)) return;
-      const s = this.grupoEstrellas.create(x, y, 'estrella').setScale(0.48).setDepth(8);
-      s.idx = i; s.body.setCircle(40, -8, -8);
+      const s = this.grupoEstrellas.create(x, y, 'estrella'); marcarHD(s, factorHD('estrella')); s.setScale(0.48).setDepth(8);
+      { const k = factorHD('estrella'); s.idx = i; s.body.setCircle(40 * k, s.frame.realWidth / 2 - 40 * k, s.frame.realHeight / 2 - 40 * k); }
       this.tweens.add({ targets: s, y: y - 8, yoyo: true, repeat: -1, duration: 700 + (i % 5) * 60, ease: 'Sine.InOut' });
     });
     this.physics.add.overlap(this.jugador, this.grupoEstrellas, (p, s) => {
@@ -254,16 +264,16 @@ export class Mundo1Baquedano extends Phaser.Scene {
       if (tipo === 'herramienta' && this.prog.misiones.herramientas.includes(id)) return;
       if (tipo === 'foto' && this.prog.misiones.fotos.includes(id)) return;
       const b = this.add.image(x, y, 'brillo').setScale(1.1).setDepth(7).setAlpha(0.8);
-      const o = this.grupoObjetos.create(x, y, key).setScale(esc / (TEXTURAS_HD.has(key) ? HD : 1)).setDepth(8);
+      const o = this.grupoObjetos.create(x, y, key); if (TEXTURAS_HD.has(key)) marcarHD(o, factorHD(key)); o.setScale(esc).setDepth(8);
       o.tipo = tipo; o.idObj = id; o.brillo = b;
       this.tweens.add({ targets: [o, b], y: y - 10, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.InOut' });
       this.tweens.add({ targets: o, angle: { from: -6, to: 6 }, yoyo: true, repeat: -1, duration: 1300 });
     };
-    obj(1060, SUELO - 215, 'pala', 'herramienta', 'pala', 0.42);
+    obj(1094, SUELO - 215, 'pala', 'herramienta', 'pala', 0.42);
     obj(4030, SUELO - 50, 'aceitera', 'herramienta', 'aceitera', 0.5);
-    obj(6550, SUELO - 230, 'farol', 'herramienta', 'farol', 0.38);
-    obj(1800, SUELO - 220, 'fotoItem', 'foto', 'f_estanque', 0.8);
-    obj(4250, SUELO - 240, 'fotoItem', 'foto', 'f_locomotora', 0.8);
+    obj(6576, SUELO - 222, 'farol', 'herramienta', 'farol', 0.38);
+    obj(1884, SUELO - 220, 'fotoItem', 'foto', 'f_estanque', 0.8);
+    obj(4292, SUELO - 225, 'fotoItem', 'foto', 'f_locomotora', 0.8);
     obj(5960, SUELO - 175, 'fotoItem', 'foto', 'f_casa', 0.8);
     this.physics.add.overlap(this.jugador, this.grupoObjetos, (p, o) => this.recoger(o));
   }
@@ -301,9 +311,11 @@ export class Mundo1Baquedano extends Phaser.Scene {
   // ---------------- Plataforma ferroviaria móvil ----------------
   crearPlataformaMovil() {
     const xa = 2985, xb = 3965;
-    const pl = this.physics.add.image(xa, SUELO + 7, 'plataforma_movil').setOrigin(0.5, 1).setScale(0.66).setDepth(-9);
+    const pl = this.physics.add.image(xa, SUELO + 7, 'plataforma_movil').setOrigin(0.5, 1);
+    const f = factorHD('plataforma_movil'); marcarHD(pl, f); pl.setScale(0.66).setDepth(-9);
     pl.body.setAllowGravity(false); pl.body.setImmovable(true);
-    pl.body.setSize(380, 30).setOffset(16, 18);
+    // cubierta de tablones: desde 7 % a 93 % del ancho, a 4 % del borde superior (medido en la ilustración)
+    pl.body.setSize(pl.frame.realWidth * 0.86, pl.frame.realHeight * 0.18).setOffset(pl.frame.realWidth * 0.07, pl.frame.realHeight * 0.04);
     pl.body.checkCollision.down = false; pl.body.checkCollision.left = false; pl.body.checkCollision.right = false;
     pl.body.friction.x = 1;
     this.plataforma = { obj: pl, xa, xb, espera: 0, rueda: 0 };
@@ -378,7 +390,7 @@ export class Mundo1Baquedano extends Phaser.Scene {
     const p = this.jugador, v = this.vis, b = p.body, e = this.estado, toque = this.hud?.toque || {};
     const izq = this.cur.left.isDown || this.teclas.A.isDown || toque.izq;
     const der = this.cur.right.isDown || this.teclas.D.isDown || toque.der;
-    if (toque.saltar && !this.saltoTactilPrevio) e.buffer = 140;
+    if (toque.saltar && !this.saltoTactilPrevio) e.buffer = 160;
     this.saltoTactilPrevio = toque.saltar;
     if (toque.interactuar && !this.manoPrevia) this.interactuar();
     this.manoPrevia = toque.interactuar;
@@ -393,17 +405,24 @@ export class Mundo1Baquedano extends Phaser.Scene {
     if (!dir && Math.abs(b.velocity.x) < 8) b.setVelocityX(0);
     if (dir) v.setFlipX(dir < 0);
 
-    e.coyote = enSuelo ? 110 : Math.max(0, e.coyote - dt);
-    e.buffer = Math.max(0, e.buffer - dt);
+    // Un toque corto en el botón táctil nunca se pierde, aunque dure menos que un cuadro
+    if (this.hud?.pulsoSaltar) { this.hud.pulsoSaltar = false; e.buffer = 160; }
+    e.coyote = enSuelo ? 120 : Math.max(0, e.coyote - dt);
+    // Se revisa ANTES de descontar el tiempo del cuadro: en equipos lentos (cuadros de más de 140 ms)
+    // la pulsación se perdía y el personaje no saltaba frente al obstáculo.
     if (e.buffer > 0 && e.coyote > 0) {
       b.setVelocityY(this.velSalto); e.buffer = 0; e.coyote = 0;
       Sonido.efecto('sfx_salto');
       this.polvo(p.x, b.bottom, 4);
       this.tweens.add({ targets: v, scaleX: this.esc * 0.92, scaleY: this.esc * 1.08, duration: 90, yoyo: true });
     }
+    e.buffer = Math.max(0, e.buffer - dt);
     // Saltar más bajo si se suelta antes (más control para los grandes)
     const sostiene = this.cur.up.isDown || this.teclas.W.isDown || this.teclaSaltar.isDown || toque.saltar;
     if (!this.facil && !sostiene && b.velocity.y < -300) b.setVelocityY(b.velocity.y * 0.88);
+
+    // Ayuda de borde: si los pies quedan apenas bajo el borde de un obstáculo, se sube con suavidad
+    if (!enSuelo && dir && (dir > 0 ? b.blocked.right : b.blocked.left)) this.ayudaBorde(dir);
 
     // Aterrizaje
     if (enSuelo && !e.enSuelo && e.vyPrev > 380) {
@@ -448,6 +467,21 @@ export class Mundo1Baquedano extends Phaser.Scene {
     this.sombra.x = p.x;
     const alt = Math.max(0, SUELO - b.bottom);
     this.sombra.setAlpha(b.bottom > SUELO + 20 ? 0 : Phaser.Math.Clamp(1 - alt / 300, 0.2, 1)).setScale(0.9 - Math.min(alt, 300) / 900, 0.8);
+  }
+
+  ayudaBorde(dir) {
+    const p = this.jugador, b = p.body, MARGEN = 30;
+    for (const r of this.solidos.getChildren()) {
+      const rb = r.body; if (!rb) continue;
+      const lado = dir > 0 ? Math.abs(b.right - rb.left) < 6 : Math.abs(b.left - rb.right) < 6;
+      const sube = b.bottom - rb.top;
+      if (lado && sube > 0 && sube <= MARGEN) {
+        p.y -= sube + 1; b.updateFromGameObject?.();
+        p.body.setVelocityY(Math.min(b.velocity.y, 0));
+        p.body.setVelocityX(dir * 120);
+        return;
+      }
+    }
   }
 
   /** Reproduce una animación especial una vez. cancelable: el jugador puede interrumpirla moviéndose. */

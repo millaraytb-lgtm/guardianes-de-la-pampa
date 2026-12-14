@@ -2,6 +2,7 @@
 import { ANCHO, ALTO, COLOR, FUENTE } from '../config.js';
 import { generarTexturas, texto } from '../systems/ui.js';
 import { TEXTURAS_HD } from '../systems/nitidez.js';
+import { HD } from '../config.js';
 
 const IMG = 'assets/img/';
 const IMAGENES = {
@@ -38,7 +39,7 @@ export class CargaScene extends Phaser.Scene {
     g.fillGradientStyle(0x7b4a8a, 0x7b4a8a, 0xF4A742, 0xF4A742, 1); g.fillRect(0, 0, ANCHO, ALTO);
     const logo = this.add.image(cx, 280, 'logo'); logo.setScale(500 / logo.width);
     this.tweens.add({ targets: logo, scale: logo.scale * 1.04, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.InOut' });
-    const farol = this.add.image(cx - 330, 600, 'farolCarga').setScale(0.45);
+    const farol = this.add.image(cx - 330, 600, 'farolCarga'); farol.setScale(88 / farol.height);   // ~88 px lógicos de alto, como antes
     this.tweens.add({ targets: farol, angle: 6, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.InOut' });
     const bw = 560, by = 600;
     this.add.rectangle(cx, by, bw + 12, 40, 0x5e3417).setStrokeStyle(4, 0x3a2414);
@@ -59,7 +60,8 @@ export class CargaScene extends Phaser.Scene {
     for (const id of disp) this.load.audio('nar_' + id, `assets/audio/narracion/${id}.mp3`);
 
     this.load.once('complete', () => {
-      ['nube_grande', 'nube_chica'].forEach(k => TEXTURAS_HD.add(k));   // nubes pintadas a 4x
+      ['nube_grande', 'nube_chica'].forEach(k => TEXTURAS_HD.set(k, HD));
+      registrarIlustracionesHD(this);
       generarTexturas(this);
       this.time.delayedCall(250, () => {
         this.cameras.main.fadeOut(300, 43, 26, 14);
@@ -70,3 +72,19 @@ export class CargaScene extends Phaser.Scene {
   }
 }
 
+
+// Lado mayor (px lógicos) con que se diseñó cada ilustración en el juego. Las versiones HD de la autora
+// se muestran del mismo tamaño, pero con todos sus píxeles (factor = lado real / lado lógico).
+const LADO_LOGICO = {
+  plataforma_movil: 412, caja: 189, barril: 182, bloque_tierra: 300, bloque_chico: 178, durmientes: 230,
+  rocas_chicas: 178, rocas_grandes: 321, cruce_ferroviario: 217, cofre: 209, rueda: 196,
+  aceitera: 143, pala: 193, farol: 197, engranajes: 233, estanque_llave: 186, estrella: 80, burbuja: 124,
+};
+function registrarIlustracionesHD(scene) {
+  for (const [k, lado] of Object.entries(LADO_LOGICO)) {
+    if (!scene.textures.exists(k)) continue;
+    const src = scene.textures.get(k).getSourceImage();
+    const f = Math.max(src.width, src.height) / lado;
+    if (f > 1.01) TEXTURAS_HD.set(k, f);
+  }
+}
